@@ -15,10 +15,10 @@ ARG PROWLARR_COMMIT=b0b5774bf3bd594d0fb2dcd151495b5d034920ef
 # manager, and its nonroot user 65532. The app is built framework-dependent,
 # so a rebuild of this image patches the runtime. CI verifies its signature
 # by Docker before anything is built, as it does every stage's image below.
-ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:05c6deeab33c61874fc2797ad447ebb75a1e77729ef194ebb81d57bf0d7cd26c
+ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:e6e78047cc75887e73e2bf5f46be890244da32f93fff9c5f6bb2afe459f49fd0
 
 # The same image as the frontend's, which ships git and CA certificates.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:f18d00685700b0c3400b530121ebe0b741f8b0fa0ec91ac609d1d7760ef7612f AS fetch
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:ccd41e196d97e7240b33b7c1cb99ffa239da64172c71170637927d558893725f AS fetch
 ARG PROWLARR_VERSION
 ARG PROWLARR_COMMIT
 # git checks a fetch by commit against its hash. The tag is asked for
@@ -49,14 +49,14 @@ RUN set -eux; \
 
 # The UI, as upstream's build.sh builds it, into _output/UI. yarn 1.22.22
 # ships in the image, and yarn.lock pins every package by its sha512.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:f18d00685700b0c3400b530121ebe0b741f8b0fa0ec91ac609d1d7760ef7612f AS frontend
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:ccd41e196d97e7240b33b7c1cb99ffa239da64172c71170637927d558893725f AS frontend
 WORKDIR /src
 COPY --from=fetch /src ./
 RUN yarn install --frozen-lockfile --network-timeout 120000 \
     && yarn run build --env production
 
 # The backend, framework-dependent for this stage's own architecture.
-FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:44b2611673b48cd604e07cdc80a47f438fde82dc973c71a8c297c1e75dae84d5 AS backend
+FROM dhi.io/dotnet:10.0.405-sdk-debian13@sha256:4a734644e31c0578132757a39745e93f9df036e2715db8e26dfa0382e6786e71 AS backend
 ARG PROWLARR_VERSION
 ARG TARGETARCH
 # Upstream keeps no lock file, and pins every package by an exact version
@@ -147,7 +147,7 @@ ARG RUNTIME_IMAGE
 RUN /tmp/runtime-major.sh /out/bin "${RUNTIME_IMAGE}"
 
 # The image's health probe, static and on the standard library alone.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:2a319072eb913c1dbec68971b4f353f0ce6ed3b8dd7f0d2d68abb520d43adc19 AS probe
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:ce2101c7fba0ea14acfb058fb71429d0116d1b9ea847c5cec7dacc356584685f AS probe
 ARG PROWLARR_VERSION
 WORKDIR /src
 # go.mod's replace names ./.ci, which the build context leaves out: the
