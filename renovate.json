@@ -20,6 +20,7 @@
       "matchDepNames": ["Prowlarr/Prowlarr"],
       "labels": ["prowlarr"],
       "commitMessagePrefix": "prowlarr:",
+      "rebaseWhen": "behind-base-branch",
       "automerge": true
     }
   ]
