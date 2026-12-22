@@ -85,7 +85,14 @@ RUN sdk=$(cd / && dotnet --version); /tmp/global-json.sh global.json "${sdk}"
 # The properties restore and publish share, one per line, in a response
 # file both read. The version is passed rather than left at upstream's
 # 10.0.0.*, which runs as a development build; -p: overrides it, and the
-# branch, without editing Directory.Build.props.
+# branch, without editing Directory.Build.props. Upstream treats every
+# warning as an error, NuGet's audit of known advisories among them, so a
+# new advisory against any package an already-pinned commit restores would
+# fail the build, and hold back every update, the runtime's patches
+# included, until upstream moves. Those four stay warnings here, printed in
+# the build log: ci's scan already blocks a package with an advisory the
+# image does not already ship. %3B is msbuild's escaped semicolon, which
+# keeps the four in one property.
 # Upstream sets TargetLatestRuntimePatch for its self-contained releases.
 # In this framework-dependent build it would make the app need the runtime
 # patch its SDK knows, so an SDK that DHI publishes before the matching
@@ -100,6 +107,7 @@ RUN case "${TARGETARCH}" in \
         -p:TargetLatestRuntimePatch=false \
         "-p:RuntimeIdentifiers=${rid}" "-p:AssemblyVersion=${PROWLARR_VERSION}" \
         -p:AssemblyConfiguration=master -p:EnableAnalyzers=false -p:SentryUploadSymbols=false \
+        -p:WarningsNotAsErrors=NU1901%3BNU1902%3BNU1903%3BNU1904 \
         >/tmp/build.rsp; \
     printf '%s\n' "${rid}" >/tmp/rid
 RUN dotnet msbuild src/Prowlarr.sln -t:Restore @/tmp/build.rsp

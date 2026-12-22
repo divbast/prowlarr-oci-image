@@ -232,13 +232,20 @@ breaking change.
   reporting 10.0.0.x. They are `-p:` properties, so no file is edited. The
   probe compares the status's version with the same value, through
   `-X main.version`
-- **NuGet: no lock files, signatures verified.** Upstream keeps no
-  `packages.lock.json`, pins every package by an exact version from
-  nuget.org alone, whose versions are immutable and repository-signed, and
-  NuGet restores the lowest version a range allows. Ours would need
-  regenerating by a person at every upstream bump. So the backend stage sets
-  `DOTNET_NUGET_SIGNATURE_VERIFICATION=true`, and publishes under
-  `--network=none` once restored
+- **NuGet: no lock files, signatures verified, advisories warned of.**
+  Upstream keeps no `packages.lock.json`, pins every package by an exact
+  version from nuget.org alone, whose versions are immutable and
+  repository-signed, and NuGet restores the lowest version a range allows.
+  Ours would need regenerating by a person at every upstream bump. So the
+  backend stage sets `DOTNET_NUGET_SIGNATURE_VERIFICATION=true`, and
+  publishes under `--network=none` once restored. Upstream treats every
+  warning as an error, NuGet's audit among them, so a new advisory against
+  a package an already-pinned commit restores would fail the build, and
+  hold back every other update, the runtime's patches included, until
+  upstream moved: `-p:WarningsNotAsErrors=NU1901%3BNU1902%3BNU1903%3BNU1904`
+  keeps those four warnings, and ci's scan blocks a package with an
+  advisory the image does not already ship. The msbuild switch
+  `-warnNotAsError` does not reach NuGet; only the property does
 - **Every stage is DHI.** The fetch runs in the Node `-dev` image, which
   ships git, the probe in the Go `-dev` image, and the frontend in the same
   Node image, with yarn 1 and `--frozen-lockfile`. Never add a stage
