@@ -158,8 +158,8 @@ RUN /tmp/runtime-major.sh /out/bin "${RUNTIME_IMAGE}"
 FROM dhi.io/golang:1.27.5-debian13-dev@sha256:96d806c2db501bfef331362e2e63e046978fe86702beae0024cf0b243eb03bbd AS probe
 ARG PROWLARR_VERSION
 WORKDIR /src
-# go.mod's replace names ./.ci, which the build context leaves out: the
-# probe imports nothing from divbast/ci, so Go never looks for it
+# The root module needs nothing from divbast/ci: the acceptance suite,
+# which does, is the test module's, which the build never reads
 COPY go.mod ./
 COPY cmd/ cmd/
 COPY internal/ internal/
