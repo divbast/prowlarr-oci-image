@@ -18,7 +18,7 @@ ARG PROWLARR_COMMIT=51c6aab6474b4c24578b015a620e46743ea5d78b
 ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:bc4458fb895feba957e31f30ea3aa072e3224e5cc05f8211b496f146083b632a
 
 # The same image as the frontend's, which ships git and CA certificates.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:d2a3be4cf8aa62da53bc42c00af0102ae67a0d64df74f28e121c882268f15d06 AS fetch
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:35170de8ad8e3c0871c51b3375c08f4b9bdeae18c7c146ab79bbdd983ccb8d8d AS fetch
 ARG PROWLARR_VERSION
 ARG PROWLARR_COMMIT
 # git checks a fetch by commit against its hash. The tag is asked for
@@ -49,7 +49,7 @@ RUN set -eux; \
 
 # The UI, as upstream's build.sh builds it, into _output/UI. yarn 1.22.22
 # ships in the image, and yarn.lock pins every package by its sha512.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:d2a3be4cf8aa62da53bc42c00af0102ae67a0d64df74f28e121c882268f15d06 AS frontend
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:35170de8ad8e3c0871c51b3375c08f4b9bdeae18c7c146ab79bbdd983ccb8d8d AS frontend
 WORKDIR /src
 COPY --from=fetch /src ./
 RUN yarn install --frozen-lockfile --network-timeout 120000 \
