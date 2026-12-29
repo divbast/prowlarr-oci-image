@@ -18,7 +18,7 @@ ARG PROWLARR_COMMIT=51c6aab6474b4c24578b015a620e46743ea5d78b
 ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:4bc778ba424ff3fca2d4ced3a08d6dc0a7b236f0ce836508606b1796cab3c838
 
 # The same image as the frontend's, which ships git and CA certificates.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:df8c53bb65402dd4cc4ce3f9e24e764353aa8c6382bca4f5ed1c68dde9e1282b AS fetch
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:f5532b97949c9da462b2e3af27ee19d00f31332da17155f5fd7f81d5cd1cb267 AS fetch
 ARG PROWLARR_VERSION
 ARG PROWLARR_COMMIT
 # git checks a fetch by commit against its hash. The tag is asked for
@@ -49,7 +49,7 @@ RUN set -eux; \
 
 # The UI, as upstream's build.sh builds it, into _output/UI. yarn 1.22.22
 # ships in the image, and yarn.lock pins every package by its sha512.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:df8c53bb65402dd4cc4ce3f9e24e764353aa8c6382bca4f5ed1c68dde9e1282b AS frontend
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:f5532b97949c9da462b2e3af27ee19d00f31332da17155f5fd7f81d5cd1cb267 AS frontend
 WORKDIR /src
 COPY --from=fetch /src ./
 RUN yarn install --frozen-lockfile --network-timeout 120000 \
@@ -155,7 +155,7 @@ ARG RUNTIME_IMAGE
 RUN /tmp/runtime-major.sh /out/bin "${RUNTIME_IMAGE}"
 
 # The image's health probe, static and on the standard library alone.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:6b1a8d6430a6e702d88c6f5b14a4a075e42238424c9deed02e7ac349614f2761 AS probe
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:6d6c36cd73b3d39f751174fc4bb75884085d6c69ab8d2f07be4ec571baa4c3eb AS probe
 ARG PROWLARR_VERSION
 WORKDIR /src
 # The root module needs nothing from divbast/ci: the acceptance suite,
